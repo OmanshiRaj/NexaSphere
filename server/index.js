@@ -294,7 +294,7 @@ app.post('/api/notifications/unsubscribe', (req, res) => {
 });
 
 // Server side notifications store api
-app.get('/api/notifications', (req, res) => {
+app.get('/api/notifications', adminAuth, notificationRateLimiter, (req, res) => {
   try {
     const userId = req.query.userId || 'global';
     const list = notificationsService.getNotifications(userId);
