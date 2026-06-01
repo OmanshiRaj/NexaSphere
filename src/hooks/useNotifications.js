@@ -1,6 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import socketClient from '../utils/socketClient';
 import { buildUrl, getApiBase, getSocketServerUrl } from '../utils/runtimeConfig';
+function getAuthHeaders() {
+  const token = localStorage.getItem('ns_admin_token');
+  return token
+    ? { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+    : { 'Content-Type': 'application/json' };
+}
 
 export function useNotifications() {
   const [notifications, setNotifications] = useState([]);
@@ -144,7 +150,11 @@ export function useNotifications() {
     // Persist
     (async () => {
       try {
-        await fetch(buildUrl(getApiBase(), '/api/notifications/mark-read'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+        await fetch(buildUrl(getApiBase(), '/api/notifications/mark-read'), {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ id })
+        });
       } catch (e) {}
     })();
   }, []);
@@ -153,7 +163,10 @@ export function useNotifications() {
     setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
     (async () => {
       try {
-        await fetch(buildUrl(getApiBase(), '/api/notifications/mark-all-read'), { method: 'POST' });
+        await fetch(buildUrl(getApiBase(), '/api/notifications/mark-all-read'), {
+          method: 'POST',
+          headers: getAuthHeaders(),
+        });
       } catch (e) {}
     })();
   }, []);
@@ -162,7 +175,10 @@ export function useNotifications() {
     setNotifications([]);
     (async () => {
       try {
-        await fetch(buildUrl(getApiBase(), '/api/notifications'), { method: 'DELETE' });
+        await fetch(buildUrl(getApiBase(), '/api/notifications'), {
+          method: 'DELETE',
+          headers: getAuthHeaders(),
+        });
       } catch (e) {}
     })();
   }, []);
