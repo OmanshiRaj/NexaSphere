@@ -23,11 +23,17 @@ export function Sidebar() {
       <nav className="sidebar-nav">
         {links.map(({ to, label, icon }) => (
           <NavLink
-            key={to}
-            to={to}
-            end={to === '/dashboard'}
-            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-          >
+          key={to}
+          to={to}
+          end={to === '/dashboard'}
+          className={({ isActive }) =>
+            `nav-link${isActive ? ' active' : ''}`
+          }
+          aria-current={({ isActive }) =>
+            isActive ? 'page' : undefined
+          }
+          onClick={close}
+        >
             <AdminIcon name={icon} size={16} />
             {label}
           </NavLink>
